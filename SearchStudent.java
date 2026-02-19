@@ -8,6 +8,13 @@ package collegemanagementsystem;
  *
  * @author Acer
  */
+import javax.swing.JOptionPane;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import javax.swing.table.DefaultTableModel;
+
 public class SearchStudent extends javax.swing.JFrame {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(SearchStudent.class.getName());
@@ -31,13 +38,13 @@ public class SearchStudent extends javax.swing.JFrame {
         jPanel1 = new javax.swing.JPanel();
         jLabel1 = new javax.swing.JLabel();
         jLabel2 = new javax.swing.JLabel();
-        jTextField1 = new javax.swing.JTextField();
+        sRollNumber = new javax.swing.JTextField();
         jButton1 = new javax.swing.JButton();
         jScrollPane1 = new javax.swing.JScrollPane();
-        jTable1 = new javax.swing.JTable();
+        Table = new javax.swing.JTable();
+        jButton2 = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
-        setPreferredSize(new java.awt.Dimension(600, 400));
 
         jPanel1.setBackground(new java.awt.Color(51, 204, 255));
         jPanel1.setPreferredSize(new java.awt.Dimension(600, 400));
@@ -52,9 +59,10 @@ public class SearchStudent extends javax.swing.JFrame {
 
         jButton1.setFont(new java.awt.Font("Segoe UI Semibold", 0, 18)); // NOI18N
         jButton1.setForeground(new java.awt.Color(51, 102, 255));
-        jButton1.setText("Search");
+        jButton1.setText("Load Data");
+        jButton1.addActionListener(this::jButton1ActionPerformed);
 
-        jTable1.setModel(new javax.swing.table.DefaultTableModel(
+        Table.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
                 {null, null, null},
                 {null, null, null},
@@ -73,7 +81,12 @@ public class SearchStudent extends javax.swing.JFrame {
                 return types [columnIndex];
             }
         });
-        jScrollPane1.setViewportView(jTable1);
+        jScrollPane1.setViewportView(Table);
+
+        jButton2.setFont(new java.awt.Font("Segoe UI Semibold", 0, 18)); // NOI18N
+        jButton2.setForeground(new java.awt.Color(51, 102, 255));
+        jButton2.setText("Search");
+        jButton2.addActionListener(this::jButton2ActionPerformed);
 
         javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
         jPanel1.setLayout(jPanel1Layout);
@@ -83,18 +96,23 @@ public class SearchStudent extends javax.swing.JFrame {
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(jPanel1Layout.createSequentialGroup()
                         .addGap(130, 130, 130)
-                        .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                        .addComponent(jLabel2, javax.swing.GroupLayout.PREFERRED_SIZE, 95, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
                             .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 184, javax.swing.GroupLayout.PREFERRED_SIZE)
                             .addGroup(jPanel1Layout.createSequentialGroup()
-                                .addComponent(jLabel2, javax.swing.GroupLayout.PREFERRED_SIZE, 95, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addGap(47, 47, 47)
-                                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                    .addComponent(jButton1)
-                                    .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, 143, javax.swing.GroupLayout.PREFERRED_SIZE)))))
+                                .addComponent(sRollNumber, javax.swing.GroupLayout.DEFAULT_SIZE, 203, Short.MAX_VALUE)
+                                .addGap(13, 13, 13))))
                     .addGroup(jPanel1Layout.createSequentialGroup()
                         .addGap(148, 148, 148)
                         .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 299, javax.swing.GroupLayout.PREFERRED_SIZE)))
                 .addContainerGap(153, Short.MAX_VALUE))
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel1Layout.createSequentialGroup()
+                .addGap(0, 0, Short.MAX_VALUE)
+                .addComponent(jButton2)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(jButton1)
+                .addGap(166, 166, 166))
         );
         jPanel1Layout.setVerticalGroup(
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -104,10 +122,12 @@ public class SearchStudent extends javax.swing.JFrame {
                 .addGap(47, 47, 47)
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jLabel2)
-                    .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(18, 18, 18)
-                .addComponent(jButton1)
+                    .addComponent(sRollNumber, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 30, Short.MAX_VALUE)
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jButton1)
+                    .addComponent(jButton2))
+                .addGap(18, 18, 18)
                 .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 170, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(12, 12, 12))
         );
@@ -127,9 +147,109 @@ public class SearchStudent extends javax.swing.JFrame {
                 .addGap(0, 0, Short.MAX_VALUE))
         );
 
+        getAccessibleContext().setAccessibleName("SearchStudent");
+
         pack();
         setLocationRelativeTo(null);
     }// </editor-fold>//GEN-END:initComponents
+
+    private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
+        // Handle the action to load student data into the table
+    try {
+        // Load MySQL driver
+        Class.forName("com.mysql.cj.jdbc.Driver");
+
+        // Create connection
+        Connection con = DriverManager.getConnection("jdbc:mysql://localhost:3307/CollegeManagement", "root", "Pooja@123");
+
+        // Create query to fetch all student data
+        String query = "SELECT * FROM Student";
+        PreparedStatement pstmt = con.prepareStatement(query);
+
+        // Execute query
+        ResultSet rs = pstmt.executeQuery();
+
+        // Get the table model
+        DefaultTableModel model = (DefaultTableModel) Table.getModel();
+
+        // Clear any existing data in the table
+        model.setRowCount(0);
+
+        // Iterate through the result set and add data to the table
+        while (rs.next()) {
+            String studentName = rs.getString("StudentName");
+            String className = rs.getString("Class");
+            int sRollNumber = rs.getInt("RollNumber");
+            String studentRollNumber = Integer.toString(sRollNumber);
+
+            // Create a row and add it to the model
+            String[] row = {studentName, className, studentRollNumber};
+            model.addRow(row);
+        }
+
+        // Close the connection
+        con.close();
+    } catch (Exception e) {
+        // Show error message if any exception occurs
+        JOptionPane.showMessageDialog(this, e);
+    }
+    
+    }//GEN-LAST:event_jButton1ActionPerformed
+
+    private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
+        // TODO add your handling code here:
+        String studentRollNumber=sRollNumber.getText();
+        DefaultTableModel model = (DefaultTableModel)Table.getModel();
+        if(studentRollNumber.isEmpty()){
+        JOptionPane.showMessageDialog(this,"Please Enter RollNumber");
+    }
+    try {
+            // Clear existing table data
+    model.setRowCount(0);
+
+    // Load MySQL driver
+    Class.forName("com.mysql.cj.jdbc.Driver");
+
+    // Create connection
+    Connection con = DriverManager.getConnection("jdbc:mysql://localhost:3307/CollegeManagement", "root", "Pooja@123");
+
+    // Query to select student by RollNumber
+    String query = "SELECT * FROM Student WHERE RollNumber=?";
+    PreparedStatement pstmt = con.prepareStatement(query);
+
+    // Set the roll number parameter
+    pstmt.setString(1, studentRollNumber);  // Corrected parameter index
+
+    // Execute the query
+    ResultSet rs = pstmt.executeQuery();
+
+    boolean hasResult = false;
+
+    // Loop through result set
+    while (rs.next()) {
+        hasResult = true;
+        int rollNumber = rs.getInt("RollNumber");
+        String StudentRollNumber = Integer.toString(rollNumber);
+        String StudentName = rs.getString("StudentName");
+        String StudentClass = rs.getString("Class");
+
+        // Create row data for table
+        String row[] = {StudentName, StudentClass, StudentRollNumber};
+        model.addRow(row);  // Add row to table
+    }
+
+    // Show message if no result found
+    if (!hasResult) {
+        JOptionPane.showMessageDialog(this, "No Result Found");
+    }
+
+    // Close connection
+    con.close();
+} catch (Exception e) {
+    // Handle any exceptions and display the error
+    JOptionPane.showMessageDialog(this, e);
+}
+    }//GEN-LAST:event_jButton2ActionPerformed
 
     /**
      * @param args the command line arguments
@@ -157,12 +277,17 @@ public class SearchStudent extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JTable Table;
     private javax.swing.JButton jButton1;
+    private javax.swing.JButton jButton2;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JScrollPane jScrollPane1;
-    private javax.swing.JTable jTable1;
-    private javax.swing.JTextField jTextField1;
+    private javax.swing.JTextField sRollNumber;
     // End of variables declaration//GEN-END:variables
+
+    private void isEmpty() {
+        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+    }
 }
